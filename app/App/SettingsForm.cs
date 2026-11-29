@@ -47,21 +47,18 @@ namespace BookmarkSync
             tabs.TabPages.Add(AppTab());
             Controls.Add(tabs);
 
-            // Help comes first at the bottom left, then the files, then Reset.
-            var help = Theme.Button("Help", 16, 448, 70);
-            help.Click += (s, e) => Process.Start(new ProcessStartInfo(Env.HelpUrl) { UseShellExecute = true });
-            Controls.Add(help);
-            var openSettings = Theme.Button("Open settings file", 94, 448, 130);
+            // The files and Reset on the left; Help sits beside Close at the bottom right.
+            var openSettings = Theme.Button("Open settings file", 16, 448, 130);
             openSettings.Click += (s, e) =>
             {
                 if (!File.Exists(Env.ConfigFile)) config.Save();
                 Process.Start("notepad.exe", "\"" + Env.ConfigFile + "\"");
             };
             Controls.Add(openSettings);
-            var openLog = Theme.Button("Open log", 232, 448, 90);
+            var openLog = Theme.Button("Open log", 154, 448, 90);
             openLog.Click += (s, e) => { if (File.Exists(Env.LogPath)) Process.Start("notepad.exe", "\"" + Env.LogPath + "\""); };
             Controls.Add(openLog);
-            var defaults = Theme.Button("Reset", 330, 448, 94);
+            var defaults = Theme.Button("Reset", 252, 448, 94);
             defaults.Click += (s, e) => ResetToDefaults();
             Controls.Add(defaults);
 
@@ -69,6 +66,9 @@ namespace BookmarkSync
             save.Click += (s, e) => SaveAndClose();
             Controls.Add(save);
             AcceptButton = save;
+            var help = Theme.Button("Help", 226, 492, 80);
+            help.Click += (s, e) => Env.OpenUrl(Env.HelpUrl);
+            Controls.Add(help);
             var close = Theme.Button("Close", 314, 492);
             close.DialogResult = DialogResult.Cancel;
             Controls.Add(close);

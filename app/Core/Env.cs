@@ -10,9 +10,17 @@ namespace BookmarkSync
     public static class Env
     {
         public const string AppTitle = "Bookmarks Sync Plus";
-        public const string AppVersion = "1.3.0";
+        public const string AppVersion = "1.4.0";
         /// <summary>The README on GitHub, which is the help for every setting.</summary>
-        public const string HelpUrl = "https://github.com/MithUK1/bookmark-sync-plus#readme";
+        public const string RepoUrl = "https://github.com/MithUK1/bookmark-sync-plus";
+        public const string HelpUrl = RepoUrl + "#readme";
+
+        /// <summary>Opens a link in the default browser.</summary>
+        public static void OpenUrl(string url)
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch (Exception ex) { Log("Couldn't open " + url + ": " + ex.Message); }
+        }
         public const string HostName = "com.muk1.bookmarksync";
         public const string ChromiumExtensionId = "kmajebfppgghbdedpfacpckkimnclejj";
         public const string FirefoxExtensionId = "bookmark-sync@muk1";

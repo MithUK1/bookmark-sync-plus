@@ -92,6 +92,23 @@ namespace BookmarkSync
             window.TopMost = false;
         }
 
+        /// <summary>After the window hides to the tray, says once how to get it back.</summary>
+        public void ShowTrayHint()
+        {
+            try
+            {
+                Config config = Config.Load();
+                if (config.TrayHintShown) return;
+                config.TrayHintShown = true;
+                config.Save();
+                icon.ShowBalloonTip(4000, Env.AppTitle, "Still running in the tray. Click the icon to reopen, right-click to exit.", ToolTipIcon.Info);
+            }
+            catch (Exception ex)
+            {
+                Env.Log("Tray reminder not shown: " + ex.Message);
+            }
+        }
+
         public void ExitApp()
         {
             Exiting = true;
@@ -107,6 +124,9 @@ namespace BookmarkSync
             var open = new ToolStripMenuItem("Open Bookmarks Sync Plus") { Font = new Font(menu.Font, FontStyle.Bold) };
             open.Click += (s, e) => ShowWindow();
             menu.Items.Add(open);
+            var help = new ToolStripMenuItem("Help");
+            help.Click += (s, e) => Env.OpenUrl(Env.HelpUrl);
+            menu.Items.Add(help);
             menu.Items.Add(new ToolStripSeparator());
 
             Config config = Config.Load();
@@ -146,6 +166,9 @@ namespace BookmarkSync
             menu.Items.Add(startup);
 
             menu.Items.Add(new ToolStripSeparator());
+            var version = new ToolStripMenuItem(Env.VersionTag) { ToolTipText = "Open the repository" };
+            version.Click += (s, e) => Env.OpenUrl(Env.RepoUrl);
+            menu.Items.Add(version);
             var exit = new ToolStripMenuItem("Exit");
             exit.Click += (s, e) => ExitApp();
             menu.Items.Add(exit);

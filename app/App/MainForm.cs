@@ -135,6 +135,7 @@ namespace BookmarkSync
                 // Closing the window leaves the program running in the tray.
                 e.Cancel = true;
                 Hide();
+                app.ShowTrayHint();
             }
             else
             {

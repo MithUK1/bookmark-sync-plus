@@ -79,8 +79,10 @@ namespace BookmarkSync
                 ForeColor = Muted,
                 AutoSize = true,
                 Location = new Point(16, form.ClientSize.Height - 22),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left,
+                Cursor = Cursors.Hand
             };
+            version.Click += (s, e) => Env.OpenUrl(Env.RepoUrl);
             form.Controls.Add(version);
         }
 
