@@ -35,7 +35,7 @@ Permission justifications:
 - alarms: Runs a safety check every 10 minutes in case a change notification from the program was missed.
 
 Data usage: no user data is collected, transmitted off the computer or sold. Bookmarks are passed only to the Bookmarks Sync Plus program on the same computer. Remote code: none.
-Privacy policy URL: https://github.com/MithUK1/bookmark-sync-plus#privacy
+Privacy policy URL: https://github.com/MithUK1/bookmark-sync-plus/blob/main/PRIVACY.md
 
 ## Firefox (AMO)
 Data collection: none required (declared in the manifest as data_collection_permissions required ["none"]; needs Firefox 140 or newer).
