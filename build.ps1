@@ -4,7 +4,9 @@
 
 .DESCRIPTION
     Copies extension\src\ with the matching manifest into extension\chrome
-    (Chrome and Edge) and extension\firefox, and zips each one. The store-ready zips (Firefox, and Chrome without the key) go in store\; the Chrome zip with the key stays in extension\.
+    (Chrome and Edge) and extension\firefox. Load unpacked uses the
+    extension\chrome folder; the only zips are the store-ready ones in store\
+    (Firefox, and Chrome without the key).
     Stops if the version in the two manifests and the program source do not
     all match. When the .NET SDK is installed it also builds BookmarkSync.exe
     in the top folder.
@@ -35,14 +37,15 @@ function Get-CheckedVersion {
 }
 
 # Copies the extension files and one browser's manifest into its folder,
-# then zips it.
+# then zips it into ZipDir when one is given.
 function New-BrowserBuild {
-    param([string]$Manifest, [string]$Folder, [string]$Version, [string]$ZipDir = $ext)
+    param([string]$Manifest, [string]$Folder, [string]$Version, [string]$ZipDir)
     $target = Join-Path $ext $Folder
     if (Test-Path $target) { Remove-Item -Path $target -Recurse -Force }
     New-Item -Path $target -ItemType Directory | Out-Null
     Copy-Item -Path (Join-Path $ext 'src\*') -Destination $target -Recurse
     Copy-Item -Path (Join-Path $ext "manifests\$Manifest.json") -Destination (Join-Path $target 'manifest.json')
+    if (-not $ZipDir) { Write-Host "Built $target"; return }
 
     $zip = Join-Path $ZipDir "bookmark-sync-plus-$Folder-$Version.zip"
     if (Test-Path $zip) { Remove-Item -Path $zip -Force }
