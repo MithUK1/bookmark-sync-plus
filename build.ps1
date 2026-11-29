@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Copies extension\src\ with the matching manifest into extension\chrome
-    (Chrome and Edge) and extension\firefox, and zips each one next to them.
+    (Chrome and Edge) and extension\firefox, and zips each one. The store-ready zips (Firefox, and Chrome without the key) go in store\; the Chrome zip with the key stays in extension\.
     Stops if the version in the two manifests and the program source do not
     all match. When the .NET SDK is installed it also builds BookmarkSync.exe
     in the top folder.
@@ -37,14 +37,14 @@ function Get-CheckedVersion {
 # Copies the extension files and one browser's manifest into its folder,
 # then zips it.
 function New-BrowserBuild {
-    param([string]$Manifest, [string]$Folder, [string]$Version)
+    param([string]$Manifest, [string]$Folder, [string]$Version, [string]$ZipDir = $ext)
     $target = Join-Path $ext $Folder
     if (Test-Path $target) { Remove-Item -Path $target -Recurse -Force }
     New-Item -Path $target -ItemType Directory | Out-Null
     Copy-Item -Path (Join-Path $ext 'src\*') -Destination $target -Recurse
     Copy-Item -Path (Join-Path $ext "manifests\$Manifest.json") -Destination (Join-Path $target 'manifest.json')
 
-    $zip = Join-Path $ext "bookmark-sync-plus-$Folder-$Version.zip"
+    $zip = Join-Path $ZipDir "bookmark-sync-plus-$Folder-$Version.zip"
     if (Test-Path $zip) { Remove-Item -Path $zip -Force }
     Compress-Archive -Path (Join-Path $target '*') -DestinationPath $zip
     Write-Host "Built $zip"
@@ -62,7 +62,7 @@ function New-StoreBuild {
     $manifest = Get-Content -Path $manifestPath -Raw | ConvertFrom-Json
     $manifest.PSObject.Properties.Remove('key')
     [System.IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 10), (New-Object System.Text.UTF8Encoding($false)))
-    $zip = Join-Path $ext "bookmark-sync-plus-chrome-store-$Version.zip"
+    $zip = Join-Path $root "store\bookmark-sync-plus-chrome-store-$Version.zip"
     if (Test-Path $zip) { Remove-Item -Path $zip -Force }
     Compress-Archive -Path (Join-Path $target '*') -DestinationPath $zip
     Remove-Item -Path $target -Recurse -Force
@@ -71,7 +71,7 @@ function New-StoreBuild {
 
 $version = Get-CheckedVersion
 New-BrowserBuild -Manifest 'chrome' -Folder 'chrome' -Version $version
-New-BrowserBuild -Manifest 'firefox' -Folder 'firefox' -Version $version
+New-BrowserBuild -Manifest 'firefox' -Folder 'firefox' -Version $version -ZipDir (Join-Path $root 'store')
 New-StoreBuild -Version $version
 
 # The program: one exe built from app\BookmarkSync.csproj.
