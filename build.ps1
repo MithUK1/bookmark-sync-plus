@@ -62,7 +62,7 @@ function New-StoreBuild {
     $manifest = Get-Content -Path $manifestPath -Raw | ConvertFrom-Json
     $manifest.PSObject.Properties.Remove('key')
     [System.IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 10), (New-Object System.Text.UTF8Encoding($false)))
-    $zip = Join-Path $root "store\bookmark-sync-plus-chrome-store-$Version.zip"
+    $zip = Join-Path $root "store\bookmark-sync-plus-chrome-$Version-store.zip"
     if (Test-Path $zip) { Remove-Item -Path $zip -Force }
     Compress-Archive -Path (Join-Path $target '*') -DestinationPath $zip
     Remove-Item -Path $target -Recurse -Force
